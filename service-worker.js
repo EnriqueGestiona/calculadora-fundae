@@ -1,4 +1,4 @@
-const CACHE_NAME = "calculadora-fundae-v1";
+const CACHE_NAME = "calculadora-fundae-v2";
 
 const urlsToCache = [
   "/",
@@ -9,8 +9,11 @@ const urlsToCache = [
 ];
 
 self.addEventListener("install", event => {
+  self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(urlsToCache))
+    caches.open(CACHE_NAME).then(cache =>
+      cache.addAll(urlsToCache.map(url => new Request(url, { cache: "reload" })))
+    )
   );
 });
 
@@ -22,7 +25,7 @@ self.addEventListener("activate", event => {
           .filter(key => key !== CACHE_NAME)
           .map(key => caches.delete(key))
       )
-    )
+    ).then(() => self.clients.claim())
   );
 });
 

@@ -973,7 +973,15 @@ function calcular() {
 
 <script>
 if ("serviceWorker" in navigator) {
+  const habiaControlador = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.register("/service-worker.js");
+
+  let recargado = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!habiaControlador || recargado) return;
+    recargado = true;
+    location.reload();
+  });
 }
 
 let deferredPrompt = null;
